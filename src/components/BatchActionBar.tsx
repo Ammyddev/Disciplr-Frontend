@@ -2,6 +2,10 @@ import { useT } from '../i18n/LocaleContext';
 import { useCallback, useState } from 'react';
 import { ConfirmationModal } from './ConfirmationModal';
 import { Text } from './Text';
+import {
+  useWritesBlocked,
+  WRITES_BLOCKED_HINT_ID,
+} from '../hooks/useWritesBlocked';
 import { MAX_BATCH_NOTES_LENGTH } from '../utils/batchNotes';
 
 type BatchDecision = 'approve' | 'reject';
@@ -49,11 +53,13 @@ export function BatchActionBar({
   const [modalOpen, setModalOpen] = useState(false);
   const [pendingDecision, setPendingDecision] = useState<BatchDecision>('approve');
   const [localError, setLocalError] = useState<string | null>(null);
+  const { blocked: writesBlocked, reason: writesBlockedReason } = useWritesBlocked();
 
-  const actionsDisabled = disabled || isSubmitting || selectedCount === 0;
+  const actionsDisabled =
+    disabled || isSubmitting || selectedCount === 0 || writesBlocked;
 
   const openBatch = (decision: BatchDecision) => {
-    if (isSubmitting || selectedCount === 0) return;
+    if (isSubmitting || selectedCount === 0 || writesBlocked) return;
     setLocalError(null);
     setPendingDecision(decision);
     setModalOpen(true);
@@ -109,6 +115,11 @@ export function BatchActionBar({
           <Text role="body" as="span" className="text-sm" style={{ color: 'var(--muted)' }}>
             {t('verifier.batch.selected', { count: selectedCount })}
           </Text>
+          {writesBlocked && (
+            <Text role="caption" as="span" id={WRITES_BLOCKED_HINT_ID}>
+              {writesBlockedReason}
+            </Text>
+          )}
           {summary && (
             <Text
               role="body"
@@ -125,6 +136,7 @@ export function BatchActionBar({
           <button
             onClick={() => openBatch('reject')}
             disabled={actionsDisabled}
+            aria-describedby={writesBlocked ? WRITES_BLOCKED_HINT_ID : undefined}
             className="px-4 py-2 text-sm font-medium rounded transition disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ background: 'var(--danger-transparent)', color: 'var(--danger)' }}
           >
@@ -134,6 +146,7 @@ export function BatchActionBar({
             onClick={() => openBatch('approve')}
             disabled={actionsDisabled}
             aria-label={t('verifier.batch.approve')}
+            aria-describedby={writesBlocked ? WRITES_BLOCKED_HINT_ID : undefined}
             className="px-4 py-2 text-sm font-bold rounded transition disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ background: 'var(--success)', color: 'var(--success-fg)' }}
           >

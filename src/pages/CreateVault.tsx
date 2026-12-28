@@ -110,6 +110,7 @@ export default function CreateVault() {
     setShowReview,
     navigate,
   });
+  const [amountPrecisionError, setAmountPrecisionError] = useState(false);
   const [templates, setTemplates] = useState<VaultTemplate[]>([]);
   const [templateError, setTemplateError] = useState<string | null>(null);
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
@@ -816,7 +817,18 @@ export default function CreateVault() {
           </Modal>
 
           <form
-            onSubmit={handleSubmit}
+            onSubmit={(event) => {
+              if (amountPrecisionError) {
+                event.preventDefault();
+                setErrors((current) => ({
+                  ...current,
+                  amount: { code: "amount.invalid" },
+                }));
+                amountRef.current?.focus();
+                return;
+              }
+              handleSubmit(event);
+            }}
             noValidate
             style={{
               display: "flex",
@@ -850,9 +862,13 @@ export default function CreateVault() {
               deadlineError={errors.deadline}
               deadlineRef={deadlineRef}
               selectedPreset={selectedPreset}
-              onAmountChange={(value) => {
+              onAmountChange={(value, precisionError) => {
                 setAmount(value);
-                setErrors((current) => ({ ...current, amount: undefined }));
+                setAmountPrecisionError(precisionError);
+                setErrors((current) => ({
+                  ...current,
+                  amount: precisionError ? { code: "amount.invalid" } : undefined,
+                }));
               }}
               onDeadlineChange={(value) => {
                 setDeadline(value);
