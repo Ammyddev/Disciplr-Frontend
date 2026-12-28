@@ -16,3 +16,6 @@ export type MessageCatalog = Record<MessageKey, string>;
 export type PartialMessageCatalog = Partial<MessageCatalog>;
 
 export type TranslationParams = Record<string, string | number>;
+
+/** localStorage key holding the chosen locale. */
+export const LOCALE_STORAGE_KEY = 'disciplr-locale';

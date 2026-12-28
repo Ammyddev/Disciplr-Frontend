@@ -22,6 +22,7 @@ import {
   type CrossTabChannel,
   type CrossTabMessage,
 } from '../utils/crossTab';
+import { LOCALE_STORAGE_KEY } from './types';
 import {
   SUPPORTED_LOCALES,
   type Locale,
@@ -30,7 +31,7 @@ import {
   type TranslationParams,
 } from './types';
 
-export const LOCALE_STORAGE_KEY = 'disciplr-locale';
+export { LOCALE_STORAGE_KEY };
 
 // In-memory fallback when localStorage is unavailable or throws.
 let memoryLocale: Locale | null = null;

@@ -1,8 +1,7 @@
 import { test, expect } from './fixtures/test';
 import { en } from '../src/i18n/en';
 import { es } from '../src/i18n/es';
-import { LOCALE_STORAGE_KEY } from '../src/i18n/LocaleContext';
-import { LOCALE_LABELS } from '../src/i18n/types';
+import { LOCALE_LABELS, LOCALE_STORAGE_KEY } from '../src/i18n/types';
 
 test.describe('Language switching and persistence', () => {
   test.afterEach(async ({ page }) => {
