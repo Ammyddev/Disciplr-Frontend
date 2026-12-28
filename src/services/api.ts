@@ -875,7 +875,8 @@ async function request<T>(
     }
   }
 
-  const rawBody: unknown = await res.json().catch(() => ({}));
+  // An empty body (for example a 204 reply) stays undefined instead of looking like an empty object.
+  const rawBody: unknown = await res.json().catch(() => undefined);
   if (!res.ok) {
     if (res.status === 401) {
       clearTokens();
@@ -903,6 +904,7 @@ async function request<T>(
       parsedError.code,
     );
   }
+  if (rawBody === undefined) return (responseMode === "body" ? {} : undefined) as T;
   return (responseMode === "body" ? rawBody : unwrapBody<T>(rawBody)) as T;
 }
 

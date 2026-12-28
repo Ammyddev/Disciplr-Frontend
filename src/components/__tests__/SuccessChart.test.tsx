@@ -6,7 +6,7 @@ import SuccessChart from "../SuccessChart";
 describe("SuccessChart", () => {
   it("renders an empty state when there are no settled vaults", () => {
     render(<SuccessChart data={[]} />);
-    expect(screen.getByText("No settled vaults")).toBeInDocument();
+    expect(screen.getByText("No settled vaults")).toBeInTheDocument();
   });
 
   it("exposes accessible labels for settled and empty months", () => {
