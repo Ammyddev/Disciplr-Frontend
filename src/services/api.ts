@@ -4,6 +4,7 @@
  * The base URL comes from `VITE_API`. When it is unset, the app runs fully offline on the
  * bundled fixtures (see vaultService.ts).
  */
+import { cached } from "./queryCache";
 import type { Vault, VaultTransaction, Milestone, VaultStatus } from "../types/vault";
 import type { ValidationTask } from "../Zustand/Store";
 import type { VaultActivityRecord } from "./vaultService";
@@ -1813,6 +1814,37 @@ export async function apiStats(creator?: string): Promise<ApiStats> {
     throw invalidResponseError(endpoint, parsed.issues);
   }
   return parsed.value;
+}
+
+/** Validated platform benchmark values; a missing or non-finite field is left out. */
+export interface PlatformSummary {
+  avgSuccessRate?: number;
+  avgDurationDays?: number;
+  avgStreak?: number;
+  avgMilestonesPerMonth?: number;
+  generatedAt?: string;
+}
+
+export function parseAnalyticsSummary(raw: unknown): PlatformSummary {
+  if (!isRecord(raw)) return {};
+  const summary: PlatformSummary = {};
+  const fields = ["avgSuccessRate", "avgDurationDays", "avgStreak", "avgMilestonesPerMonth"] as const;
+  for (const field of fields) {
+    const value = raw[field];
+    if (isFiniteNumericValue(value)) summary[field] = Number(value);
+  }
+  if (isNonEmptyString(raw.generatedAt)) summary.generatedAt = raw.generatedAt;
+  return summary;
+}
+
+/** Platform-wide averages, fetched once per session (failures are not cached). */
+export async function apiAnalyticsSummary(): Promise<PlatformSummary> {
+  if (!isApiEnabled()) throw new ApiError("API not configured", 0);
+  return cached(
+    "analytics:summary",
+    async () => parseAnalyticsSummary(await request<unknown>("/analytics/summary")),
+    { staleMs: Infinity, maxAgeMs: Infinity },
+  );
 }
 
 function getRetryAfterSeconds(res: Response): number | null {

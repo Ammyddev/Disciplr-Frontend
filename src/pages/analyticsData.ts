@@ -117,16 +117,20 @@ export type BenchmarkMetricId =
 export type BenchmarkMetric = {
   id: BenchmarkMetricId
   you: number
-  platform: number
+  /** Undefined when the platform average is not available */
+  platform: number | undefined
   unit: '%' | 'd' | ''
 }
 
 // Benchmarking data
-export function computeBenchmarkData(kpis: { averageSuccessRate: number; totalMilestones: number; streak?: number; avgDuration?: number }): BenchmarkMetric[] {
+export function computeBenchmarkData(
+  kpis: { averageSuccessRate: number; totalMilestones: number; streak?: number; avgDuration?: number },
+  platform: { avgSuccessRate?: number; avgDurationDays?: number; avgStreak?: number; avgMilestonesPerMonth?: number } = {},
+): BenchmarkMetric[] {
   return [
-    { id: 'successRate', you: Math.round(kpis.averageSuccessRate), platform: 68, unit: '%' },
-    { id: 'avgDuration', you: kpis.avgDuration ?? 0, platform: 14, unit: 'd' },
-    { id: 'streak', you: kpis.streak ?? 0, platform: 3, unit: '' },
-    { id: 'milestonesPerMonth', you: kpis.totalMilestones, platform: 5, unit: '' },
+    { id: 'successRate', you: Math.round(kpis.averageSuccessRate), platform: platform.avgSuccessRate, unit: '%' },
+    { id: 'avgDuration', you: kpis.avgDuration ?? 0, platform: platform.avgDurationDays, unit: 'd' },
+    { id: 'streak', you: kpis.streak ?? 0, platform: platform.avgStreak, unit: '' },
+    { id: 'milestonesPerMonth', you: kpis.totalMilestones, platform: platform.avgMilestonesPerMonth, unit: '' },
   ]
 }
